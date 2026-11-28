@@ -6,17 +6,16 @@
 // make.fun library. Leave vendor/makefun-frontend.ts as it is: the scorer requires dossier.json to be byte for byte
 // what its own copy writes.
 //
-// A starting point, not a winner: a plain deal list, eight deals and a page for each, read from a public deals roundup
-// before the opening. Build the deal finder the brief asks for in app/ (deals your agent found and checked itself, each
-// with its store link, sale price, usual price and check time; search and filters; a phone layout; its look), put 3
-// or 4 PNG or JPEG screenshots of it running in screenshots/ (the first by name is the cover; one may be a 390 x 844
-// phone view; shots.json says which views this starter's were taken of), and run it.
+// The finished entry: "Black Friday Beacon" — 29 real Black Friday / Cyber Monday deals the agent found and checked
+// itself (Amazon, Walmart, Best Buy; each with store link, sale price, usual price, discount and check time), with
+// search and filters by category, store and discount, a new-low / strong / routine signal per deal, and a phone
+// layout. screenshots/ holds 4 real renders (the first by name is the cover; one is a 390 x 844 phone view).
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
@@ -28,6 +27,13 @@ mkdirSync(out, { recursive: true });
 cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+
+// Verify the handoff landed before writing the dossier: the site must open at app/index.html and the screenshots
+// the judge reads must be there. Fail loudly instead of handing in a half-copied entry.
+if (!existsSync(join(out, 'app', 'index.html'))) throw new Error('handoff incomplete: app/index.html missing from /output');
+const shotCount = readdirSync(join(out, 'screenshots')).filter((f) => /\.(png|jpe?g)$/i.test(f)).length;
+if (shotCount < 3 || shotCount > 4) throw new Error(`handoff incomplete: expected 3-4 screenshots, found ${shotCount}`);
+console.log(`Black Friday Beacon: app/ + ${shotCount} screenshots handed in, writing dossier.json`);
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files and directories in app/ or
